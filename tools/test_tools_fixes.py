@@ -31,6 +31,22 @@ import ppl_gate as ppl  # noqa: E402
 import serve_soak as soak  # noqa: E402
 
 
+class TestCheckBenchmarks(unittest.TestCase):
+    def test_non_string_model_reports_a_validation_error_during_duplicate_check(self):
+        sample = next((ROOT / "docs" / "community" / "runs").glob("*/*.json"))
+        row = json.loads(sample.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as d:
+            cb.write_text(Path(d) / cb.PRESET_FILE, cb.canonical_preset(row["preset"]))
+            path = Path(d) / cb.RUNS_DIR / cb.run_path(row)
+            path.parent.mkdir(parents=True)
+            for model in ([row["model"]], {"name": row["model"]}):
+                with self.subTest(model=model):
+                    cb.write_text(path, cb.canonical_row(dict(row, model=model)))
+                    problems, _ = cb.check_dir(d)
+                    self.assertEqual(len(problems), 1)
+                    self.assertIn(f"{path.name}: model must be one of", problems[0])
+
+
 class TestCommunityCalibrate(unittest.TestCase):
     def test_pr_filter_and_status_normalization(self):
         self.assertTrue(cal.is_community_pr([{"path": "docs/community/runs/m/0123456789ab.json"}]))

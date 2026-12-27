@@ -417,8 +417,8 @@ def check_dir(root, fix=False):
     # Only rows of one submitter and model can match.
     buckets = {}
     for rel, row in rows:
-        if isinstance(row.get("submitter"), str):
-            buckets.setdefault((row.get("model"), lower_ascii(row["submitter"])), []).append((rel, row))
+        if isinstance(row.get("submitter"), str) and isinstance(row.get("model"), str):
+            buckets.setdefault((row["model"], lower_ascii(row["submitter"])), []).append((rel, row))
     for group in buckets.values():
         for i, (rel, row) in enumerate(group):
             first = next((o for o, orow in group[:i] if same_setup(orow, row)), None)
